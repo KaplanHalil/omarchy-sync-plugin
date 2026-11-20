@@ -945,18 +945,6 @@ Panel {
             onClicked: root.resetCategories()
           }
         }
-
-        PanelSeparator { foreground: root.foreground }
-
-        Button {
-          width: parent.width
-          iconText: "\uf0f4"
-          text: "Buy me a coffee"
-          bordered: true
-          foreground: root.foreground
-          accent: root.accentColor
-          onClicked: Util.execArgv(["omarchy-launch-browser", Model.coffeeUrl()])
-        }
       }
     }
   }

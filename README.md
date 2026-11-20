@@ -1,7 +1,5 @@
 # Omarchy Sync
 
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-support-ffdd00?style=flat-square&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/kaplanhalil)
-
 Publish and apply your Omarchy configuration through your own **private** git
 repository. One bar icon, one compact panel: choose what syncs, publish from
 one machine, apply on another, and undo an apply with one click.
@@ -85,7 +83,7 @@ omarchy bar move io.github.kaplanhalil.sync --section right
 - **Apply** — fetch, fast-forward, back up, copy the repo back, reload
   Hyprland / re-apply the theme when needed.
 - **Undo** — restore the newest Apply backup.
-- **Gear** — category filters, auto-fetch interval, Buy Me a Coffee.
+- **Gear** — category filters, auto-fetch interval.
 - **Esc** — close the panel.
 
 The footer shows the relative last-sync time and how many backups are available.
@@ -207,14 +205,6 @@ Regenerate the marketplace preview from a live capture with the panel open:
 ```bash
 preview/build.sh /tmp/capture.png
 ```
-
-## Support
-
-If Omarchy Sync is useful to you, you can buy me a coffee:
-
-[Buy Me a Coffee](https://buymeacoffee.com/kaplanhalil)
-
-The same link is in the panel settings.
 
 ## License
 

@@ -204,7 +204,3 @@ function refreshOptions() {
     { value: "0", label: "Off" }
   ]
 }
-
-function coffeeUrl() {
-  return "https://buymeacoffee.com/kaplanhalil"
-}
