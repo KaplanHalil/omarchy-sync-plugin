@@ -157,6 +157,10 @@ Omarchy plugin. It runs with your user account and never asks for elevated
 privileges, never downloads and executes remote scripts, and only talks to the
 git remote you configure. Keep the config
 repository private: it contains your shell, Hyprland and terminal configs.
+On this machine the settings, the repo clone and the backups are kept in
+directories only your account can open (`0700`), and a linked repository's
+`.git` gets the same mode, so a `0600` config is not readable through Git's
+objects. Apply never makes an existing private file readable to others.
 
 ## Remove
 

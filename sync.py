@@ -139,6 +139,29 @@ def load_settings() -> dict:
         return {}
 
 
+def make_private(path: Path) -> None:
+    """Close an existing directory to every other local account."""
+    mode = path.stat().st_mode & 0o777
+    if mode & 0o077:
+        os.chmod(path, mode & 0o700)
+
+
+def protect_private_dirs(settings: dict) -> None:
+    """Keep synced configuration readable by its owner only.
+
+    Git stores file contents in its own objects, which do not carry the mode of
+    the file they came from, so a 0600 config would otherwise be readable
+    through the repository. The directories above it are the boundary. A linked
+    repository can live anywhere, so its .git is closed as well.
+    """
+    for path in (DATA, STATE):
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        make_private(path)
+    git_dir = repo_dir(settings) / ".git"
+    if git_dir.is_dir():
+        make_private(git_dir)
+
+
 def save_settings(settings: dict) -> None:
     DATA.mkdir(parents=True, exist_ok=True)
     tmp = SETTINGS_FILE.with_suffix(".tmp")
@@ -252,11 +275,21 @@ def same_file(left: Path, right: Path) -> bool:
         return False
 
 
-def copy_file(source: Path, target: Path) -> None:
+def copy_file(source: Path, target: Path, keep_private: bool = False) -> None:
+    """Copy contents and mode. With keep_private an existing target never
+    becomes readable to more accounts than it was: git only remembers the
+    executable bit, so a file coming out of the repo has lost its 0600."""
     target.parent.mkdir(parents=True, exist_ok=True)
+    mode = source.stat().st_mode & 0o777
+    if keep_private and target.exists():
+        mode &= 0o700 | (target.stat().st_mode & 0o077)
     tmp = target.with_name(target.name + ".sync-tmp")
-    shutil.copyfile(source, tmp)
-    os.chmod(tmp, source.stat().st_mode & 0o777)
+    tmp.unlink(missing_ok=True)
+    # Private from the first byte; the real mode comes once it is complete.
+    with open(os.open(tmp, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as out:
+        with open(source, "rb") as src:
+            shutil.copyfileobj(src, out)
+    os.chmod(tmp, mode)
     os.replace(tmp, target)
 
 
@@ -561,6 +594,7 @@ def cmd_link(settings: dict, target: str) -> int:
         branch=branch,
         linked_at=now_iso(),
     )
+    protect_private_dirs(settings)
     save_settings(settings)
     return ok(build_status(settings, fetch=True), message="Repo linked")
 
@@ -773,7 +807,7 @@ def cmd_apply(settings: dict) -> int:
         )
 
     for rel, repo_path in to_write.items():
-        copy_file(repo_path, CONFIG / rel)
+        copy_file(repo_path, CONFIG / rel, keep_private=True)
     for rel, machine_path in to_delete.items():
         remove_file(machine_path)
 
@@ -893,6 +927,7 @@ def main() -> int:
 
     settings = load_settings()
     try:
+        protect_private_dirs(settings)
         if args.command == "status":
             return ok(build_status(settings, fetch=args.fetch))
         with locked():

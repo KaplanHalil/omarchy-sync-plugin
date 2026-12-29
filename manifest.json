@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "io.github.kaplanhalil.sync",
   "name": "Omarchy Sync",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "Halil Kaplan",
   "license": "MIT",
   "description": "Publish and apply your Omarchy config through a private git repo, with category filters, backups and undo.",
